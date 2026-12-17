@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}{{ r.name }} | Opportunity Discovery | DISHA AI{% endblock %}
+{% block content %}
+<div class="container page">
+  <a href="{{ url_for('career.careers') }}" class="small text-decoration-none">&larr; Back to Career Explorer</a>
+
+  <div class="panel-accent mt-2 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div class="d-flex gap-3 align-items-start">
+        <div class="p-3 rounded-3 bg-white border"><i class="bi {{ r.icon }} fs-2 text-primary"></i></div>
+        <div>
+          <span class="badge badge-soft mb-1">{{ r.category }}</span>
+          <h1 class="h2 mb-1">{{ r.name }}</h1>
+          <p class="text-muted mb-1">{{ r.tagline }}</p>
+          <p class="small mb-0">{{ r.summary }}</p>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        {% if fit %}
+        <span class="badge badge-tier tier-{{ 'a' if fit.score >= 72 else 'b' if fit.score >= 56 else 'c' }} fs-6 py-2 px-3">
+          {{ fit.tier }} &middot; {{ fit.score }}%
+        </span>
+        {% endif %}
+        <button type="button" class="btn btn-sm {{ 'btn-disha' if is_saved else 'btn-outline-disha' }} save-career-btn" data-key="{{ r.key }}" data-saved="{{ '1' if is_saved else '0' }}">
+          <i class="bi {{ 'bi-bookmark-fill' if is_saved else 'bi-bookmark' }} me-1"></i>
+          <span class="save-label">{{ 'Saved' if is_saved else 'Save opportunity' }}</span>
+        </button>
+      </div>
+    </div>
+
+    {% if fit or r.matched_talents %}
+    <div class="mt-3 pt-3 border-top">
+      {% if fit %}
+      <p class="small fw-semibold mb-1">Why this fits you:</p>
+      <ul class="small mb-0">{% for x in fit.reasons %}<li>{{ x }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% if r.matched_talents %}
+      <div class="mt-2">
+        <span class="small fw-semibold me-2">Matching hidden talents:</span>
+        {% for t in r.matched_talents %}<span class="badge badge-talent me-1"><i class="bi bi-stars me-1"></i>{{ t }}</span>{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- All 10 Required Career Opportunity Discovery Sections -->
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="panel mb-4">
+        <h2 class="h5"><i class="bi bi-person-workspace me-2 text-primary"></i>1. What a {{ r.name }} Actually Does</h2>
+        <ul class="mb-0">{% for item in r.what_they_do %}<li class="mb-1">{{ item }}</li>{% endfor %}</ul>
+      </div>
+
+      <div class="row g-4 mb-4">
+        <div class="col-md-6">
+          <div class="panel h-100">
+            <h2 class="h5"><i class="bi bi-stars me-2 text-primary"></i>2. Required Abilities</h2>
+            <ul class="small mb-3">{% for item in r.required_abilities %}<li class="mb-1">{{ item }}</li>{% endfor %}</ul>
+            {% if r.focus_skills %}
+            <p class="small fw-semibold mb-1">Your current skill match:</p>
+            {% for f in r.focus_skills %}
+            <div class="d-flex justify-content-between small mb-1">
+              <span><i class="bi {{ f.icon }} me-1"></i>{{ f.label }}</span>
+              <span class="fw-semibold">{{ f.level + ' (' ~ f.score ~ '%)' if f.level else 'Not tested yet' }}</span>
+            </div>
+            {% endfor %}
+            {% endif %}
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="panel h-100">
+            <h2 class="h5"><i class="bi bi-layers me-2 text-primary"></i>3. Skills to Learn</h2>
+            <ul class="small mb-0">{% for item in r.skills_to_learn %}<li class="mb-1">{{ item }}</li>{% endfor %}</ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel mb-4">
+        <h2 class="h5"><i class="bi bi-door-open me-2 text-primary"></i>4. How to Enter the Field</h2>
+        <ol class="mb-0 ps-3">{% for item in r.how_to_enter %}<li class="mb-2">{{ item }}</li>{% endfor %}</ol>
+      </div>
+
+      <div class="row g-4 mb-4">
+        <div class="col-md-6">
+          <div class="panel h-100">
+            <h2 class="h5"><i class="bi bi-book me-2 text-primary"></i>5. Learning Resources</h2>
+            <ul class="small mb-0">{% for item in r.learning_resources %}<li class="mb-1">{{ item }}</li>{% endfor %}</ul>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="panel h-100">
+            <h2 class="h5"><i class="bi bi-patch-check me-2 text-primary"></i>6. Certifications</h2>
+            <ul class="small mb-0">{% for item in r.certifications %}<li class="mb-1">{{ item }}</li>{% endfor %}</ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="panel h-100">
+            <h2 class="h5"><i class="bi bi-briefcase me-2 text-primary"></i>7. Internships &amp; Exposure</h2>
+            <ul class="small mb-0">{% for item in r.internships %}<li class="mb-1">{{ item }}</li>{% endfor %}</ul>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="panel h-100">
+            <h2 class="h5"><i class="bi bi-building me-2 text-primary"></i>8. Job Opportunities</h2>
+            <ul class="small mb-0">{% for item in r.job_opportunities %}<li class="mb-1">{{ item }}</li>{% endfor %}</ul>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="panel h-100">
+            <h2 class="h5"><i class="bi bi-rocket-takeoff me-2 text-warning"></i>9. Entrepreneurship Possibilities</h2>
+            <ul class="small mb-0">{% for item in r.entrepreneurship %}<li class="mb-1">{{ item }}</li>{% endfor %}</ul>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="panel h-100">
+            <h2 class="h5"><i class="bi bi-graph-up-arrow me-2 text-success"></i>10. Future Growth Opportunities</h2>
+            <p class="small mb-0">{{ r.future_growth }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actionable Roadmap Checklist -->
+    <div class="col-lg-5">
+      <div class="panel sticky-lg-top" style="top: 90px;">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h5 mb-0">Actionable Career Roadmap</h2>
+          <span class="small text-muted" id="progress-text">{{ done|length }} of {{ total }} done ({{ (done|length / total * 100)|round|int if total else 0 }}%)</span>
+        </div>
+        <div class="progress progress-disha mb-3">
+          <div class="progress-bar" id="progress-bar" style="width: {{ (done|length / total * 100)|round|int if total else 0 }}%"></div>
+        </div>
+        {% set ns = namespace(phase='') %}
+        {% for s in r.steps %}
+          {% if s.phase != ns.phase %}
+            {% set ns.phase = s.phase %}
+            <p class="fw-semibold small text-primary mt-3 mb-1">{{ s.phase }}</p>
+          {% endif %}
+          <div class="form-check step-check-row">
+            <input class="form-check-input step-check" type="checkbox" id="{{ s.id }}" data-key="{{ r.key }}" data-endpoint="{{ url_for('career.toggle', key=r.key) }}" data-step="{{ s.id }}" {{ 'checked' if s.id in done }}>
+            <label class="form-check-label small" for="{{ s.id }}">{{ s.text }}</label>
+          </div>
+        {% endfor %}
+
+        <hr class="my-3">
+        <h3 class="h6">Starter Mini-Projects</h3>
+        <ul class="small mb-3">{% for p in r.projects %}<li>{{ p }}</li>{% endfor %}</ul>
+        <a class="btn btn-sm btn-outline-disha w-100" href="{{ url_for('assistant.index') }}">
+          <i class="bi bi-chat-dots me-1"></i>Ask AI Assistant about {{ r.name }}
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

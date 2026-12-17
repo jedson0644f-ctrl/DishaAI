@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}AI Career Assistant (English & తెలుగు) | DISHA AI{% endblock %}
+{% block content %}
+<div class="container page">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+      <span class="badge badge-soft mb-1"><i class="bi bi-stars me-1"></i>8. Bilingual AI Career Assistant</span>
+      <h1 class="h2 mb-1">DISHA AI Mentor (English &amp; తెలుగు)</h1>
+      <p class="text-muted mb-0">Ask anything about your abilities, hidden talents, 10 skills, real-world careers, internships, or next steps.</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <label class="small text-muted" for="chat-lang">Language:</label>
+      <select class="form-select form-select-sm" id="chat-lang" style="width:auto">
+        <option value="auto" {{ 'selected' if preferred_lang not in ['en', 'te'] }}>Auto Detect</option>
+        <option value="en" {{ 'selected' if preferred_lang == 'en' }}>English</option>
+        <option value="te" {{ 'selected' if preferred_lang == 'te' }}>తెలుగు (Telugu)</option>
+      </select>
+      <button type="button" class="btn btn-sm btn-outline-disha" id="chat-clear">New Chat</button>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="chat-shell">
+        <div class="chat-messages" id="chat-messages" aria-live="polite">
+          {% for m in messages %}
+          <div class="msg-bubble {{ 'msg-user' if m.role == 'user' else 'msg-assistant' }}" {% if m.role == 'assistant' %}data-raw="1"{% endif %}>{{ m.content }}</div>
+          {% endfor %}
+        </div>
+        <form class="chat-composer" id="assistant-form">
+          <div class="input-group">
+            <input type="text" class="form-control" id="chat-input" maxlength="800" placeholder="Ask in English or తెలుగు (e.g., What are my hidden talents? / నాకు ఏ కెరీర్‌లు సరిపోతాయి?)" autocomplete="off" required>
+            <button class="btn btn-disha" type="submit" id="chat-send"><i class="bi bi-send-fill me-1"></i>Send</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="panel mb-4">
+        <h2 class="h6 mb-2">Quick Questions (English)</h2>
+        <div class="d-grid gap-2 mb-3">
+          <button type="button" class="btn btn-sm btn-outline-disha text-start quick-prompt" data-lang="en" data-prompt="What are my strongest abilities and hidden talents?">What are my strongest abilities &amp; hidden talents?</button>
+          <button type="button" class="btn btn-sm btn-outline-disha text-start quick-prompt" data-lang="en" data-prompt="Which careers match me and why?">Which careers match me and why?</button>
+          <button type="button" class="btn btn-sm btn-outline-disha text-start quick-prompt" data-lang="en" data-prompt="How can I improve my lowest skills and what is my next step?">How can I improve my skills?</button>
+          <button type="button" class="btn btn-sm btn-outline-disha text-start quick-prompt" data-lang="en" data-prompt="Show me emerging careers I might not know about">Show emerging careers I didn't know existed</button>
+        </div>
+
+        <h2 class="h6 mb-2">తెలుగులో అడగండి (Ask in Telugu)</h2>
+        <div class="d-grid gap-2">
+          <button type="button" class="btn btn-sm btn-outline-pill text-start quick-prompt" data-lang="te" data-prompt="నా బలాలు మరియు దాగి ఉన్న ప్రతిభ ఏమిటి?">నా బలాలు మరియు దాగి ఉన్న ప్రతిభ ఏమిటి?</button>
+          <button type="button" class="btn btn-sm btn-outline-pill text-start quick-prompt" data-lang="te" data-prompt="నాకు ఏ కెరీర్‌లు సరిపోతాయి మరియు ఎందుకు?">నాకు ఏ కెరీర్‌లు సరిపోతాయి?</button>
+          <button type="button" class="btn btn-sm btn-outline-pill text-start quick-prompt" data-lang="te" data-prompt="నా స్కిల్స్ ఎలా మెరుగుపరుచుకోవాలి?">నా స్కిల్స్ ఎలా మెరుగుపరుచుకోవాలి?</button>
+          <button type="button" class="btn btn-sm btn-outline-pill text-start quick-prompt" data-lang="te" data-prompt="కొత్త మరియు భవిష్యత్తు కెరీర్ అవకాశాలు ఏంటి?">కొత్త భవిష్యత్తు కెరీర్ అవకాశాలు ఏంటి?</button>
+        </div>
+      </div>
+
+      {% if top_careers %}
+      <div class="panel-accent">
+        <h2 class="h6 mb-2">Ask About Your Top Matches</h2>
+        <div class="d-grid gap-2">
+          {% for c in top_careers %}
+          <button type="button" class="btn btn-sm btn-light border text-start quick-prompt" data-lang="en" data-prompt="Tell me about {{ c.name }}: what they do, how to enter, certifications and internships">
+            <i class="bi {{ c.icon }} me-1 text-primary"></i>Explain {{ c.name }}
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/assistant.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Real-World Career Explorer | DISHA AI{% endblock %}
+{% macro rec_card(r, saved_keys) %}
+<div class="col-md-6 col-xl-4">
+  <div class="panel h-100 d-flex flex-column">
+    <div class="d-flex justify-content-between align-items-start gap-2">
+      <i class="bi {{ r.icon }} fs-3 text-primary"></i>
+      <div class="d-flex flex-wrap gap-1 justify-content-end">
+        {% if r.unexpected %}<span class="badge badge-gem"><i class="bi bi-gem me-1"></i>Hidden Gem</span>{% endif %}
+        <span class="badge badge-tier tier-{{ 'a' if r.score >= 72 else 'b' if r.score >= 56 else 'c' }}">{{ r.tier }} &middot; {{ r.score }}%</span>
+      </div>
+    </div>
+    <h3 class="h5 mt-2 mb-0">{{ r.name }}</h3>
+    <div class="small text-muted mb-2">{{ r.category }}</div>
+    <p class="small">{{ r.summary }}</p>
+    <p class="small fw-semibold mb-1">Why this suits you</p>
+    <ul class="small ps-3 mb-2">{% for x in r.reasons %}<li>{{ x }}</li>{% endfor %}</ul>
+    {% if r.growth %}<p class="small text-muted mb-3"><i class="bi bi-arrow-up-right-circle me-1 text-primary"></i>{{ r.growth|join(' ') }}</p>{% endif %}
+    <div class="d-flex gap-2 mt-auto pt-2">
+      <a class="btn btn-sm btn-disha flex-grow-1" href="{{ url_for('career.roadmap', key=r.key) }}">Explore Opportunities</a>
+      <button type="button" class="btn btn-sm {{ 'btn-disha' if r.key in saved_keys else 'btn-outline-disha' }} save-career-btn" data-key="{{ r.key }}" data-saved="{{ '1' if r.key in saved_keys else '0' }}" aria-label="Save {{ r.name }}">
+        <i class="bi {{ 'bi-bookmark-fill' if r.key in saved_keys else 'bi-bookmark' }}"></i>
+      </button>
+    </div>
+  </div>
+</div>
+{% endmacro %}
+{% block content %}
+<div class="container page">
+  <span class="badge badge-soft mb-2">4. Personalized Matching &amp; Real-World Explorer</span>
+  <h1 class="h2">Real-World Career Opportunities</h1>
+  <p class="text-muted">Discover possibilities across 17+ fields—what people actually do, how to enter, certifications, internships, and entrepreneurship.</p>
+
+  {% if not has_interests and not has_skills and not has_talents %}
+    <div class="panel-accent text-center mb-4">
+      <p class="mb-3 fw-semibold">Complete Self-Discovery, Talent Lab, or Skill Challenges to unlock personalized career matches with tailored explanations.</p>
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a class="btn btn-disha" href="{{ url_for('assessment.index') }}">Discover Yourself</a>
+        <a class="btn btn-outline-disha" href="{{ url_for('talents.index') }}">Hidden Talent Lab</a>
+        <a class="btn btn-outline-disha" href="{{ url_for('challenges.index') }}">Prove Your Skills</a>
+      </div>
+    </div>
+  {% else %}
+    {% if not has_skills or not has_talents %}
+    <div class="alert alert-info small d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <span>Make your matches even sharper:
+        {% if not has_talents %}<a href="{{ url_for('talents.index') }}" class="fw-semibold">Try Hidden Talent Lab</a>{% endif %}
+        {% if not has_talents and not has_skills %} &middot; {% endif %}
+        {% if not has_skills %}<a href="{{ url_for('challenges.index') }}" class="fw-semibold">Complete 10-Skill Challenges</a>{% endif %}
+      </span>
+    </div>
+    {% endif %}
+
+    <h2 class="h4 mt-3 mb-3">Personalized Matches for You</h2>
+    <div class="row g-3">{% for r in recs %}{{ rec_card(r, saved_keys) }}{% endfor %}</div>
+  {% endif %}
+
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mt-5 mb-3" id="browse">
+    <div>
+      <h2 class="h4 mb-0">Browse All Career Worlds ({{ catalogue|length }})</h2>
+      <p class="small text-muted mb-0">Filter across all 17 domains or search any skill or role.</p>
+    </div>
+    <form method="get" action="{{ url_for('career.careers') }}#browse" class="d-flex gap-2">
+      {% if active %}<input type="hidden" name="category" value="{{ active }}">{% endif %}
+      <input class="form-control form-control-sm" type="search" name="q" value="{{ query }}" placeholder="Search AI, drone, sports, design...">
+      <button class="btn btn-sm btn-disha" type="submit">Search</button>
+    </form>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a class="btn btn-sm {{ 'btn-disha' if not active else 'btn-outline-disha' }}" href="{{ url_for('career.careers') }}#browse">All Domains</a>
+    {% for c in categories %}
+    <a class="btn btn-sm {{ 'btn-disha' if active == c else 'btn-outline-disha' }}" href="{{ url_for('career.careers', category=c) }}#browse">{{ c }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="row g-3">
+    {% for c in catalogue %}
+    <div class="col-md-6 col-lg-4">
+      <div class="catalogue-item flex-column">
+        <div class="d-flex align-items-start gap-3">
+          <i class="bi {{ c.icon }} fs-3"></i>
+          <div class="flex-grow-1">
+            <span class="badge badge-soft mb-1">{{ c.category }}</span>
+            <h3 class="h6 mb-1"><a href="{{ url_for('career.roadmap', key=c.key) }}" class="text-decoration-none text-navy">{{ c.name }}</a></h3>
+            <p class="small text-muted mb-2">{{ c.summary }}</p>
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-auto pt-2">
+          <a class="btn btn-sm btn-outline-disha flex-grow-1" href="{{ url_for('career.roadmap', key=c.key) }}">Discover Opportunity</a>
+          <button type="button" class="btn btn-sm {{ 'btn-disha' if c.key in saved_keys else 'btn-outline-disha' }} save-career-btn" data-key="{{ c.key }}" data-saved="{{ '1' if c.key in saved_keys else '0' }}" aria-label="Save {{ c.name }}">
+            <i class="bi {{ 'bi-bookmark-fill' if c.key in saved_keys else 'bi-bookmark' }}"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="col-12"><div class="panel text-center text-muted">No careers matched your search. <a href="{{ url_for('career.careers') }}#browse">Reset filters</a>.</div></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

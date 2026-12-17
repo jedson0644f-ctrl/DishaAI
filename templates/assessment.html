@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Discover Yourself | DISHA AI{% endblock %}
+{% block content %}
+<div class="container page">
+{% if result %}
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+      <span class="badge badge-soft mb-2">1. Self-Discovery Profile</span>
+      <h1 class="h2 mb-1">Who You Are &amp; How You Think</h1>
+      <p class="text-muted mb-0">Your interests, hobbies, personality preferences, and natural problem-solving style.</p>
+    </div>
+    <a class="btn btn-outline-disha btn-sm" href="{{ url_for('assessment.index', retake=1) }}"><i class="bi bi-arrow-repeat me-1"></i>Update Profile</a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="panel h-100">
+        <h2 class="h5 mb-3">Interest Radar</h2>
+        <canvas data-chart="radar" data-labels='{{ chart.labels|tojson }}' data-values='{{ chart['values']|tojson }}' data-label="Interest (%)" height="260" aria-label="Radar chart of your interests"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="panel h-100">
+        <h2 class="h5 mb-3">Your 7 Interest Dimensions</h2>
+        {% for r in result %}
+        <div class="mb-3">
+          <div class="d-flex justify-content-between">
+            <span><i class="bi {{ r.icon }} me-2 text-primary"></i><strong>{{ r.label }}</strong> <span class="badge badge-soft">{{ r.level }}</span></span>
+            <span class="fw-semibold">{{ r.score }}%</span>
+          </div>
+          <div class="progress progress-disha mt-1"><div class="progress-bar" style="width: {{ r.score }}%"></div></div>
+          {% if loop.index <= 3 %}<div class="small text-muted mt-1">{{ r.blurb }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mt-1">
+    <div class="col-md-4">
+      <div class="panel-accent h-100">
+        <span class="badge badge-soft mb-2">Problem-Solving Style</span>
+        <h3 class="h5 mb-2"><i class="bi {{ style_meta.icon or 'bi-stars' }} me-2 text-primary"></i>{{ style_name }}</h3>
+        <p class="small text-muted mb-0">{{ style_meta.blurb }}</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="panel h-100">
+        <h3 class="h5 mb-2">Personality Preferences</h3>
+        {% if personality_labels %}
+          <ul class="small mb-0 ps-3">{% for p in personality_labels %}<li class="mb-1">{{ p }}</li>{% endfor %}</ul>
+        {% else %}
+          <p class="small text-muted mb-0">Update your self-discovery to capture your work preferences.</p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="panel h-100">
+        <h3 class="h5 mb-2">Hobbies &amp; Energy Boosters</h3>
+        {% if hobbies %}
+          <div class="d-flex flex-wrap gap-2">
+            {% for h in hobbies %}<span class="badge badge-soft py-2 px-3">{{ h }}</span>{% endfor %}
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">No hobbies selected yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <a class="btn btn-disha" href="{{ url_for('talents.index') }}">Next: Hidden Talent Lab <i class="bi bi-arrow-right ms-1"></i></a>
+    <a class="btn btn-outline-disha" href="{{ url_for('challenges.index') }}">Go to Skill Challenges</a>
+    <a class="btn btn-outline-disha" href="{{ url_for('dashboard.dashboard') }}">Dashboard</a>
+  </div>
+
+{% else %}
+  <span class="badge badge-soft mb-2">Step 1: Discover Yourself</span>
+  <h1 class="h2">Discover Your Interests, Hobbies &amp; Thinking Style</h1>
+  <p class="text-muted">Answer honestly based on what feels natural to you. There are no right or wrong answers.</p>
+
+  <form method="post" action="{{ url_for('assessment.submit') }}" data-stepper data-total="{{ total }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="stepper-progress">
+      <div class="d-flex justify-content-between small text-muted mb-1">
+        <span class="step-label">Step 1 of {{ pages|length + 1 }}</span>
+        <span class="answered-label">0 completed</span>
+      </div>
+      <div class="progress progress-disha"><div class="progress-bar" id="stepbar" style="width:0%"></div></div>
+    </div>
+
+    {% for page in pages %}
+    {% set offset = loop.index0 * per_page %}
+    <section class="step panel mt-3" hidden>
+      <p class="small text-muted mb-3">1 = Not at all &nbsp;&middot;&nbsp; 5 = Very much like me</p>
+      {% for q in page %}
+      <fieldset class="question" data-qgroup data-required="true">
+        <legend class="q-text">{{ offset + loop.index }}. {{ q.question_text }}</legend>
+        <div class="likert">
+          {% for v, lab in likert %}
+          <input type="radio" class="btn-check" name="q_{{ q.id }}" id="q{{ q.id }}_{{ v }}" value="{{ v }}">
+          <label class="btn btn-likert" for="q{{ q.id }}_{{ v }}" title="{{ lab }}" aria-label="{{ v }}: {{ lab }}">{{ v }}</label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      {% endfor %}
+      <div class="step-error text-danger small mt-2" role="alert" hidden>Please rate every statement on this page to continue.</div>
+    </section>
+    {% endfor %}
+
+    <!-- Final Discovery Step: Hobbies, Personality & Problem-Solving Style -->
+    <section class="step panel mt-3" hidden>
+      <h2 class="h5 mb-1">Hobbies, Personality &amp; Problem-Solving Style</h2>
+      <p class="small text-muted mb-3">These details help DISHA AI recognize patterns beyond standard test questions.</p>
+
+      <div class="mb-4">
+        <span class="form-label fw-semibold d-block">What do you enjoy doing in your free time? (pick any)</span>
+        <div class="d-flex flex-wrap gap-2">
+          {% for h in hobby_options %}
+          <input type="checkbox" class="btn-check" name="hobbies" id="hob{{ loop.index }}" value="{{ h }}" {{ 'checked' if h in selected_hobbies }}>
+          <label class="btn btn-sm btn-outline-pill" for="hob{{ loop.index }}">{{ h }}</label>
+          {% endfor %}
+        </div>
+        <input type="text" class="form-control mt-2" name="custom_hobby" maxlength="60" placeholder="Any other hobby? (optional, e.g., origami, chess, astronomy)">
+      </div>
+
+      <div class="mb-4">
+        <span class="form-label fw-semibold d-block">Your Natural Personality Preferences</span>
+        {% for ax in personality_axes %}
+        <div class="mb-3" data-qgroup data-required="false">
+          <div class="fw-medium small mb-1">{{ ax.prompt }}</div>
+          {% for val, label in ax.options %}
+          <div class="form-check option-row">
+            <input class="form-check-input" type="radio" name="pers_{{ ax.key }}" id="pers_{{ ax.key }}_{{ val }}" value="{{ val }}" {{ 'checked' if selected_personality.get(ax.key) == val }}>
+            <label class="form-check-label" for="pers_{{ ax.key }}_{{ val }}">{{ label }}</label>
+          </div>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="mb-2" data-qgroup data-required="true">
+        <span class="form-label fw-semibold d-block">When you face a tricky challenge, what is your natural first instinct?</span>
+        {% for style_name, meta in problem_styles.items() %}
+        <div class="form-check option-row">
+          <input class="form-check-input" type="radio" name="problem_style" id="ps_{{ loop.index }}" value="{{ style_name }}" {{ 'checked' if selected_style == style_name }}>
+          <label class="form-check-label" for="ps_{{ loop.index }}">
+            <strong>{{ style_name }}</strong> — <span class="text-muted small">{{ meta.blurb }}</span>
+          </label>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="step-error text-danger small mt-2" role="alert" hidden>Please choose your problem-solving style to finish.</div>
+    </section>
+
+    <div class="d-flex justify-content-between mt-3">
+      <button type="button" class="btn btn-outline-disha btn-prev">Back</button>
+      <button type="button" class="btn btn-disha btn-next">Next Step</button>
+      <button type="submit" class="btn btn-disha btn-submit" hidden>Reveal My Self-Discovery Profile</button>
+    </div>
+  </form>
+{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/assessment.js') }}"></script>
+{% endblock %}

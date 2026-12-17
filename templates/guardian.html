@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Parents & Mentors | DISHA AI{% endblock %}
+{% block content %}
+<div class="container page">
+{% if not view %}
+  <div class="auth-card wide mx-auto" style="max-width:660px">
+    <h1 class="h3">Parents &amp; Mentors View</h1>
+    <p class="text-muted">Ask the student for their 8-character share code (created on their dashboard). You will see a privacy-safe summary of their interests, discovered hidden talents, 10-skill practical scores, matched careers, and progress.</p>
+    <form method="post" class="d-flex flex-wrap gap-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input class="form-control" style="max-width:250px" name="code" placeholder="Enter 8-character code" maxlength="12" required autocomplete="off" aria-label="Share code">
+      <button class="btn btn-disha" type="submit">View Summary</button>
+    </form>
+    <h2 class="h6 mt-4">How you can support the student</h2>
+    <ul class="small text-muted mb-0">
+      <li>Encourage curiosity—help them try mini-projects and explore opportunities before locking into one path.</li>
+      <li>Celebrate hidden talents they uncovered in the interactive labs, not just exam marks.</li>
+      <li>Discuss multiple matched careers openly together.</li>
+    </ul>
+  </div>
+{% else %}
+  <div class="alert alert-info small">Shared by the student (active until {{ view.expires }}). Personal contact details and raw answers are never exposed.</div>
+  <h1 class="h2">{{ view.first_name }}'s Ability &amp; Opportunity Summary</h1>
+  {% if view.problem_style %}<p class="text-muted">Natural problem-solving style: <strong>{{ view.problem_style }}</strong></p>{% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="panel h-100">
+        <h2 class="h5">Discovered Hidden Talents</h2>
+        {% for t in view.talents %}
+          <div class="mb-2"><span class="badge badge-talent me-1">{{ t.title }}</span> <small class="text-muted">{{ t.evidence }}</small></div>
+        {% else %}
+          <p class="small text-muted mb-0">Hidden Talent Lab not completed yet.</p>
+        {% endfor %}
+        <hr>
+        <h2 class="h5">Interests</h2>
+        {% for i in view.interests %}
+        <div class="mb-2">
+          <div class="d-flex justify-content-between small"><span>{{ i.label }} <span class="badge badge-soft">{{ i.level }}</span></span><span>{{ i.score }}%</span></div>
+          <div class="progress progress-disha"><div class="progress-bar" style="width: {{ i.score }}%"></div></div>
+        </div>
+        {% else %}<p class="small text-muted mb-0">Self-discovery profile not completed yet.</p>{% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="panel h-100">
+        <h2 class="h5">Proved Practical Skills</h2>
+        {% for s in view.skills %}
+        <div class="mb-2">
+          <div class="d-flex justify-content-between small"><span>{{ s.label }} <span class="badge badge-soft">{{ s.level }}</span></span><span>{{ s.score }}%</span></div>
+          <div class="progress progress-disha"><div class="progress-bar" style="width: {{ s.score }}%"></div></div>
+        </div>
+        {% else %}<p class="small text-muted mb-0">Skill challenges not completed yet.</p>{% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="panel h-100">
+        <h2 class="h5">Matched Career Opportunities</h2>
+        {% for r in view.recs %}
+        <p class="mb-2"><strong>{{ r.name }}</strong> <span class="small text-muted">({{ r.category }} &middot; {{ r.score }}%)</span><br><span class="small">{{ r.reasons[0] if r.reasons }}</span></p>
+        {% else %}<p class="small text-muted mb-0">No career matches yet.</p>{% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="panel h-100">
+        <h2 class="h5">Suggested Skill Growth</h2>
+        {% for p in view.plan %}
+        <p class="mb-2"><strong>{{ p.title }}</strong><br><span class="small text-muted">{{ p.detail }}</span></p>
+        {% else %}<p class="small text-muted mb-0">Doing well across checked skills.</p>{% endfor %}
+        <h2 class="h6 mt-3">Roadmap Progress</h2>
+        {% for p in view.progress %}
+        <div class="d-flex justify-content-between small"><span>{{ p.name }}</span><span>{{ p.done }}/{{ p.total }} steps</span></div>
+        {% else %}<p class="small text-muted mb-0">No roadmap started yet.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+{% endif %}
+</div>
+{% endblock %}

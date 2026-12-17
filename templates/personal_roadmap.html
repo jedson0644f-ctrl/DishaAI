@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}My Personal Development Roadmap | DISHA AI{% endblock %}
+{% block content %}
+<div class="container page">
+  <span class="badge badge-soft mb-2">9. Personal Development Roadmap</span>
+  <h1 class="h2">Your Personalized Ability &amp; Opportunity Roadmap</h1>
+  <p class="text-muted">Generated dynamically from your self-discovery style, hidden talents, 10-skill challenges, and top career matches.</p>
+
+  <div class="row g-4 mt-1">
+    <div class="col-lg-8">
+      <div class="panel">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h5 mb-0">Action Checklist</h2>
+          <span class="small text-muted" id="progress-text">{{ done|length }} of {{ total }} done ({{ (done|length / total * 100)|round|int if total else 0 }}%)</span>
+        </div>
+        <div class="progress progress-disha mb-3">
+          <div class="progress-bar" id="progress-bar" style="width: {{ (done|length / total * 100)|round|int if total else 0 }}%"></div>
+        </div>
+
+        {% set ns = namespace(phase='') %}
+        {% for s in r.steps %}
+          {% if s.phase != ns.phase %}
+            {% set ns.phase = s.phase %}
+            <h3 class="h6 text-primary mt-4 mb-2">{{ s.phase }}</h3>
+          {% endif %}
+          <div class="form-check step-check-row">
+            <input class="form-check-input step-check" type="checkbox" id="{{ s.id }}" data-endpoint="{{ url_for('career.toggle_personal') }}" data-step="{{ s.id }}" {{ 'checked' if s.id in done }}>
+            <label class="form-check-label" for="{{ s.id }}">{{ s.text }}</label>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="panel-accent mb-4">
+        <h2 class="h5 mb-2">Built Around Your Profile</h2>
+        <p class="small mb-2"><strong>Thinking Style:</strong> {{ r.problem_style or 'Exploring' }}</p>
+        {% if r.talents %}
+        <p class="small mb-2"><strong>Hidden Talents:</strong>
+          {% for t in r.talents %}<span class="badge badge-talent me-1">{{ t }}</span>{% endfor %}
+        </p>
+        {% endif %}
+        {% if r.top_careers %}
+        <p class="small mb-0"><strong>Target Explorations:</strong> {{ r.top_careers|join(', ') }}</p>
+        {% endif %}
+      </div>
+
+      <div class="panel">
+        <h2 class="h5 mb-3">Career-Specific Roadmaps</h2>
+        {% if recs %}
+          <div class="list-group list-group-flush">
+            {% for rec in recs %}
+            <a class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center" href="{{ url_for('career.roadmap', key=rec.key) }}">
+              <span><i class="bi {{ rec.icon }} me-2 text-primary"></i>{{ rec.name }}</span>
+              <span class="badge badge-soft">{{ rec.score }}%</span>
+            </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">Complete an activity to unlock career-specific roadmaps.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

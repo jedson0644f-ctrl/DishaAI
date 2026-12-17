@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center gy-5">
+      <div class="col-lg-6">
+        <span class="hero-kicker mb-3"><i class="bi bi-stars text-primary"></i> AI-powered ability &amp; opportunity discovery</span>
+        <h1 class="hero-title">Discover what you can do. Explore what is possible.</h1>
+        <p class="core-quote mt-3">"Don't choose your future blindly. Discover your abilities, prove your potential and explore your opportunities."</p>
+        <p class="lead text-muted mt-3">Go beyond marks and guesswork. Understand your interests, uncover hidden talents, prove 10 core skills in practical challenges, and explore 24+ career worlds.</p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-disha btn-lg" href="{{ url_for('dashboard.dashboard') if g.user else url_for('auth.register') }}">
+            {{ 'Open My Dashboard' if g.user else 'Start Your Discovery' }}
+          </a>
+          <a class="btn btn-outline-disha btn-lg" href="#how">See How It Works</a>
+        </div>
+        <p class="small text-muted mt-3 mb-0"><i class="bi bi-translate me-1"></i>Includes a bilingual AI Career Assistant in <strong>English</strong> &amp; <strong>తెలుగు</strong>.</p>
+      </div>
+      <div class="col-lg-6">
+        <figure class="compass-wrap" aria-label="An ability and opportunity compass pointing across career worlds">
+          <svg id="compass" viewBox="0 0 400 400" role="img" aria-hidden="true">
+            <defs>
+              <radialGradient id="dial" cx="50%" cy="50%" r="60%">
+                <stop offset="0%" stop-color="#fff"/>
+                <stop offset="100%" stop-color="#E8F0FE"/>
+              </radialGradient>
+            </defs>
+            <circle cx="200" cy="200" r="118" fill="url(#dial)" stroke="#0A1B3D" stroke-width="3"/>
+            <circle cx="200" cy="200" r="100" fill="none" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="2 6"/>
+            <g id="compass-marks"></g>
+            <g id="needle" style="transform-origin:200px 200px">
+              <polygon points="200,92 212,200 188,200" fill="#F59E0B"/>
+              <polygon points="200,308 212,200 188,200" fill="#0A1B3D"/>
+            </g>
+            <circle cx="200" cy="200" r="9" fill="#fff" stroke="#0A1B3D" stroke-width="3"/>
+          </svg>
+          <figcaption id="compass-caption" class="compass-caption">AI &amp; Tech: software, data, cybersecurity</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="section">
+  <div class="container">
+    <h2 class="section-title text-center">From Self-Discovery to Real-World Opportunities</h2>
+    <p class="text-muted text-center mb-4">Four active steps that reveal what you are genuinely capable of.</p>
+    <div class="row g-4">
+      {% for n, t, d in [
+        (1, 'Discover Yourself', 'Map your true interests, hobbies, natural personality preferences, and problem-solving style—not someone else\'s expectations.'),
+        (2, 'Uncover Hidden Talents', 'Play 5 interactive discovery labs (pattern logic, lateral invention, empathy decoding, strategy & root-cause detective) to spot overlooked gifts.'),
+        (3, 'Prove 10 Core Skills', 'Test Creativity, Logic, Communication, Leadership, Problem-solving, Technical, Analytical, Business, Artistic & Practical abilities in real scenarios.'),
+        (4, 'Explore & Build a Roadmap', 'Get matched to unexpected careers with full details—internships, certifications, startups & future growth—plus an English/Telugu AI mentor.')
+      ] %}
+      <div class="col-md-6 col-lg-3">
+        <div class="step-item">
+          <span class="step-no">{{ n }}</span>
+          <h3 class="h5">{{ t }}</h3>
+          <p class="text-muted small mb-0">{{ d }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-tint">
+  <div class="container">
+    <h2 class="section-title">10 Abilities Evaluated Through Real Tasks</h2>
+    <p class="text-muted mb-4">We don't just ask you what you think—we let you prove what you can do.</p>
+    <div class="row g-3">
+      {% for icon, label, desc in [
+        ('bi-lightbulb', 'Creativity', 'Divergent ideas & real-world innovation'),
+        ('bi-diagram-3', 'Logical thinking', 'Deduction, rules & sequence reasoning'),
+        ('bi-chat-quote', 'Communication', 'Clarity, empathy & audience storytelling'),
+        ('bi-people', 'Leadership', 'Team alignment, motivation & initiative'),
+        ('bi-bullseye', 'Problem-solving', 'Root-cause isolation & step-by-step plans'),
+        ('bi-code-slash', 'Technical abilities', 'Automation logic & systems debugging'),
+        ('bi-bar-chart', 'Analytical thinking', 'Evidence comparison & unit-rate accuracy'),
+        ('bi-cash-coin', 'Business thinking', 'Unit economics, pricing & customer value'),
+        ('bi-brush', 'Artistic abilities', 'Visual hierarchy, contrast & color storytelling'),
+        ('bi-wrench-adjustable', 'Practical skills', 'Hands-on safety, prototyping & execution')
+      ] %}
+      <div class="col-sm-6 col-lg-4 col-xl-2 flex-grow-1" style="min-width: 220px;">
+        <div class="panel h-100 py-3 px-3 d-flex gap-3 align-items-start">
+          <i class="bi {{ icon }} feature-icon"></i>
+          <div><strong class="d-block">{{ label }}</strong><small class="text-muted">{{ desc }}</small></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section id="careers" class="section">
+  <div class="container">
+    <h2 class="section-title">Explore 17+ Real-World Career Worlds</h2>
+    <p class="text-muted mb-4">Discover what people actually do, how to enter, certifications, internships, entrepreneurship, and future growth.</p>
+    <div class="d-flex flex-wrap gap-2">
+      {% for icon, cat in [
+        ('bi-cpu', 'AI & Technology'), ('bi-code-slash', 'Software Development'), ('bi-bar-chart-line', 'Data Science'),
+        ('bi-vector-pen', 'Designing & Animation'), ('bi-megaphone', 'Digital Marketing'), ('bi-rocket-takeoff', 'Entrepreneurship'),
+        ('bi-diagram-2', 'Business Management'), ('bi-heart-pulse', 'Healthcare'), ('bi-binoculars', 'Research'),
+        ('bi-easel', 'Teaching'), ('bi-bank', 'Government Services'), ('bi-compass', 'Defence'),
+        ('bi-flower1', 'Agriculture & AgriTech'), ('bi-robot', 'Skilled Technical Professions'), ('bi-camera-reels', 'Content Creation'),
+        ('bi-trophy', 'Sports'), ('bi-geo-alt', 'Emerging Professions (Drones, Climate, EV)')
+      ] %}
+      <span class="domain-chip"><i class="bi {{ icon }} text-primary"></i>{{ cat }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="cta-band mt-5">
+      <div>
+        <h2 class="h3 mb-1">Ready to discover possibilities you never knew existed?</h2>
+        <p class="mb-0 opacity-75">Create your free profile or log in with <code>ravi.demo@disha.ai</code> / <code>anitha.demo@disha.ai</code> (password <code>Demo@1234</code>).</p>
+      </div>
+      <a class="btn btn-light btn-lg fw-semibold" href="{{ url_for('dashboard.dashboard') if g.user else url_for('auth.register') }}">
+        {{ 'Go to Dashboard' if g.user else 'Start Discovering Now' }}
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

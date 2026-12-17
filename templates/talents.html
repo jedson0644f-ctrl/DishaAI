@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Hidden Talent Lab | DISHA AI{% endblock %}
+{% block content %}
+<div class="container page">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+      <span class="badge badge-talent mb-2"><i class="bi bi-stars me-1"></i>2. Hidden Talent Identification</span>
+      <h1 class="h2 mb-1">Hidden Talent Lab</h1>
+      <p class="text-muted mb-0">Interactive mini-activities that uncover natural gifts you might not recognize in yourself.</p>
+    </div>
+    <span class="badge badge-soft fs-6 py-2 px-3" id="talent-completed-count">
+      {{ summary.completed_count if summary else 0 }} of {{ activities|length }} labs completed
+    </span>
+  </div>
+
+  {% if summary and summary.discovered %}
+  <div class="panel-accent mb-4">
+    <h2 class="h5 mb-3"><i class="bi bi-award-fill text-warning me-2"></i>Your Discovered Hidden Talents</h2>
+    <div class="row g-3">
+      {% for t in summary.discovered %}
+      <div class="col-md-6 col-lg-4">
+        <div class="panel h-100 py-3">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="badge badge-talent"><i class="bi {{ t.icon }} me-1"></i>{{ t.title }}</span>
+            <span class="small fw-bold text-success">{{ t.confidence }}% signal</span>
+          </div>
+          <p class="small fw-semibold mb-1">{{ t.headline }}</p>
+          <p class="small text-muted mb-0">{{ t.evidence }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="row g-4">
+    {% for act in activities %}
+    {% set prev = completed.get(act.key) %}
+    <div class="col-lg-6">
+      <div class="panel talent-card h-100 {{ 'done' if prev }}">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+          <div>
+            <span class="badge badge-soft"><i class="bi {{ act.icon }} me-1"></i>{{ act.duration }}</span>
+            <h2 class="h5 mt-2 mb-1">{{ loop.index }}. {{ act.title }}</h2>
+          </div>
+          <span class="badge badge-talent">{{ act.badge_pair[0] }} &amp; {{ act.badge_pair[1] }}</span>
+        </div>
+        <p class="small text-muted">{{ act.intro }}</p>
+
+        <form class="talent-activity-form" data-activity="{{ act.key }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          {% if act.key == 'pattern_spotter' %}
+            {% for p in act.puzzles %}
+            <div class="mb-3">
+              <div class="small fw-semibold mb-1">{{ loop.index }}. {{ p.prompt }}</div>
+              {% for opt in p.options %}
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="{{ p.id }}" id="{{ act.key }}_{{ p.id }}_{{ loop.index0 }}" value="{{ loop.index0 }}" required>
+                <label class="form-check-label small" for="{{ act.key }}_{{ p.id }}_{{ loop.index0 }}">{{ opt }}</label>
+              </div>
+              {% endfor %}
+            </div>
+            {% endfor %}
+
+          {% elif act.key == 'lateral_inventor' %}
+            <div class="mb-3">
+              <label class="form-label small fw-semibold" for="lat-ideas">{{ act.pair_prompt }}</label>
+              <textarea class="form-control" id="lat-ideas" name="ideas" rows="4" maxlength="600" placeholder="Idea 1: ...&#10;Idea 2: ...&#10;Idea 3: ..." required></textarea>
+            </div>
+            <div class="mb-3">
+              <div class="small fw-semibold mb-1">{{ act.bridge_prompt }}</div>
+              <div class="d-flex flex-wrap gap-2">
+                {% for opt in act.bridge_options %}
+                <input type="radio" class="btn-check" name="bridge" id="bridge_{{ loop.index0 }}" value="{{ loop.index0 }}" required>
+                <label class="btn btn-sm btn-outline-pill" for="bridge_{{ loop.index0 }}">{{ opt }}</label>
+                {% endfor %}
+              </div>
+            </div>
+
+          {% elif act.key == 'root_cause_detective' %}
+            <p class="small fw-semibold mb-2">Click to inspect field clues before diagnosing:</p>
+            {% for clue in act.clues %}
+            <div class="mb-2">
+              <button type="button" class="btn btn-sm btn-outline-disha reveal-clue-btn mb-1" data-target="clue-{{ loop.index }}">Inspect Clue #{{ loop.index }}</button>
+              <div class="clue-box small" id="clue-{{ loop.index }}" hidden>{{ clue }}</div>
+            </div>
+            {% endfor %}
+            <div class="mt-3 mb-2">
+              <div class="small fw-semibold mb-1">{{ act.q1_prompt }}</div>
+              {% for opt in act.q1_options %}
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="q1" id="{{ act.key }}_q1_{{ loop.index0 }}" value="{{ loop.index0 }}" required>
+                <label class="form-check-label small" for="{{ act.key }}_q1_{{ loop.index0 }}">{{ opt }}</label>
+              </div>
+              {% endfor %}
+            </div>
+            <div class="mb-2">
+              <div class="small fw-semibold mb-1">{{ act.q2_prompt }}</div>
+              {% for opt in act.q2_options %}
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="q2" id="{{ act.key }}_q2_{{ loop.index0 }}" value="{{ loop.index0 }}" required>
+                <label class="form-check-label small" for="{{ act.key }}_q2_{{ loop.index0 }}">{{ opt }}</label>
+              </div>
+              {% endfor %}
+            </div>
+
+          {% else %}
+            <pre class="context small">{{ act.scenario }}</pre>
+            <div class="mb-3">
+              <div class="small fw-semibold mb-1">{{ act.q1_prompt }}</div>
+              {% for opt in act.q1_options %}
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="q1" id="{{ act.key }}_q1_{{ loop.index0 }}" value="{{ loop.index0 }}" required>
+                <label class="form-check-label small" for="{{ act.key }}_q1_{{ loop.index0 }}">{{ opt }}</label>
+              </div>
+              {% endfor %}
+            </div>
+            <div class="mb-3">
+              <div class="small fw-semibold mb-1">{{ act.q2_prompt }}</div>
+              {% for opt in act.q2_options %}
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="q2" id="{{ act.key }}_q2_{{ loop.index0 }}" value="{{ loop.index0 }}" required>
+                <label class="form-check-label small" for="{{ act.key }}_q2_{{ loop.index0 }}">{{ opt }}</label>
+              </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <button type="submit" class="btn btn-sm btn-disha">{{ 'Re-run Activity' if prev else 'Discover Talent Signal' }}</button>
+        </form>
+
+        <div id="result-{{ act.key }}" {% if not prev %}hidden{% endif %}>
+          {% if prev %}
+          <div class="alert alert-success mt-3 mb-0">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <strong>Talent Signal: {{ prev.score }}%</strong>
+              <div>{% for t in prev.tags %}<span class="badge badge-talent me-1"><i class="bi bi-stars me-1"></i>{{ t }}</span>{% endfor %}</div>
+            </div>
+            <div class="small">{{ prev.evidence }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <a class="btn btn-disha" href="{{ url_for('challenges.index') }}">Next: Prove Your 10 Skills <i class="bi bi-arrow-right ms-1"></i></a>
+    <a class="btn btn-outline-disha" href="{{ url_for('career.careers') }}">Explore Matched Careers</a>
+    <a class="btn btn-outline-disha" href="{{ url_for('dashboard.dashboard') }}">Dashboard</a>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/talents.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Prove Your Skills | DISHA AI{% endblock %}
+{% block content %}
+<div class="container page">
+{% if details %}
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+      <span class="badge badge-soft mb-2">3. 10-Skill Practical Evaluation</span>
+      <h1 class="h2 mb-1">What You Proved You Can Do</h1>
+      <p class="text-muted mb-0">Evaluated across all 10 core real-world skills—showing both your demonstrated strengths and areas to sharpen.</p>
+    </div>
+    <div class="panel py-2 px-3 text-center">
+      <div class="small text-muted">Practical Score</div>
+      <div class="h4 mb-0 text-navy">{{ overall_score }}%</div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="panel h-100">
+        <h2 class="h5 mb-3">10-Skill Profile</h2>
+        <canvas data-chart="hbar" data-labels='{{ chart.labels|tojson }}' data-values='{{ chart['values']|tojson }}' data-label="Score (%)" height="300" aria-label="Bar chart of 10 skill scores"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="panel h-100">
+        <h2 class="h5 mb-3">Detailed Skill Breakdown</h2>
+        {% for k, s in skills.items() %}
+        <div class="mb-2">
+          <div class="d-flex justify-content-between small">
+            <span><i class="bi {{ s.icon }} me-2 text-primary"></i><strong>{{ s.label }}</strong> <span class="badge badge-soft">{{ s.level }}</span></span>
+            <span class="fw-semibold">{{ s.score }}%</span>
+          </div>
+          <div class="progress progress-disha mt-1"><div class="progress-bar" style="width: {{ s.score }}%"></div></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mt-1">
+    <div class="col-md-6">
+      <div class="panel-accent h-100">
+        <h2 class="h5"><i class="bi bi-trophy-fill text-warning me-2"></i>Proved Strengths</h2>
+        {% if strengths %}
+          <ul class="list-unstyled mb-0">
+            {% for st in strengths %}
+            <li class="mb-2"><strong>{{ st.title }}</strong><div class="small text-muted">{{ st.detail }}</div></li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="small text-muted mb-0">Keep practicing the challenges to push more skills into the Strong tier (70%+).</p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="panel h-100">
+        <h2 class="h5"><i class="bi bi-arrow-up-right-circle-fill text-primary me-2"></i>Improvement Areas</h2>
+        {% if improvements %}
+          <ul class="list-unstyled mb-0">
+            {% for im in improvements %}
+            <li class="mb-2"><strong>{{ im.title }}</strong><div class="small text-muted">{{ im.detail }}</div></li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="small text-muted mb-0">Strong performance across all 10 skills! Dive into real-world career projects next.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <h2 class="h4 mt-5">Challenge-by-Challenge Review</h2>
+  <div class="row g-3">
+  {% for d in details %}
+    <div class="col-md-6">
+      <div class="panel h-100">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div><span class="badge badge-soft">{{ d.skill }}</span><h3 class="h6 mt-2 mb-1">{{ loop.index }}. {{ d.title }}</h3></div>
+          <span class="badge {{ 'bg-success' if d.is_correct else 'bg-secondary' }}">{{ d.score }}%</span>
+        </div>
+        {% if d.context %}<pre class="context small">{{ d.context }}</pre>{% endif %}
+        <p class="small mb-2">{{ d.prompt }}</p>
+        {% if d.type == 'ideas' %}
+          <p class="small mb-1"><strong>Your ideas:</strong> {{ d.your|join(' | ') if d.your else '(none written)' }}</p>
+        {% elif d.type == 'written' %}
+          <p class="small mb-1"><strong>Your response:</strong> {{ d.your or '(none written)' }}</p>
+        {% else %}
+          <p class="small mb-1"><strong>Your answer:</strong> {{ d.your }}</p>
+          <p class="small mb-1"><strong>Ideal answer:</strong> {{ d.correct }}</p>
+        {% endif %}
+        <p class="small mb-0 text-muted"><i class="bi bi-lightbulb me-1 text-warning"></i>{{ d.feedback }}</p>
+      </div>
+    </div>
+  {% endfor %}
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <a class="btn btn-disha" href="{{ url_for('career.careers') }}">See Personalized Career Matches <i class="bi bi-arrow-right ms-1"></i></a>
+    <a class="btn btn-outline-disha" href="{{ url_for('career.personal_roadmap') }}">View My Personal Roadmap</a>
+    <a class="btn btn-link" href="{{ url_for('challenges.index', retake=1) }}">Retake Practical Challenges</a>
+  </div>
+
+{% else %}
+  <span class="badge badge-soft mb-2">Prove Your Potential</span>
+  <h1 class="h2">Practical Skill Challenges (All {{ skill_count }} Core Skills)</h1>
+  <p class="text-muted">{{ items|length }} hands-on tasks covering Creativity, Logical thinking, Communication, Leadership, Problem-solving, Technical, Analytical, Business, Artistic &amp; Practical skills.</p>
+
+  <form method="post" action="{{ url_for('challenges.submit') }}" data-stepper data-total="{{ items|length }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="stepper-progress">
+      <div class="d-flex justify-content-between small text-muted mb-1">
+        <span class="step-label">Challenge 1 of {{ items|length }}</span>
+        <span class="answered-label">0 of {{ items|length }} completed</span>
+      </div>
+      <div class="progress progress-disha"><div class="progress-bar" id="stepbar" style="width:0%"></div></div>
+    </div>
+
+    {% for it in items %}{% set ch = it.ch %}
+    <section class="step panel mt-3" hidden>
+      <span class="badge badge-soft">{{ it.skill }}</span>
+      <h2 class="h5 mt-2">{{ ch.title }}</h2>
+      {% if ch.context %}<pre class="context">{{ ch.context }}</pre>{% endif %}
+      <fieldset data-qgroup data-required="{{ 'true' if ch.challenge_type in ['mcq', 'numeric'] else 'false' }}">
+        <legend class="q-text">{{ ch.prompt }}</legend>
+        {% if ch.challenge_type == 'mcq' %}
+          {% for opt in it.options %}
+          <div class="form-check option-row">
+            <input class="form-check-input" type="radio" name="c_{{ ch.id }}" id="c{{ ch.id }}_{{ loop.index0 }}" value="{{ loop.index0 }}">
+            <label class="form-check-label" for="c{{ ch.id }}_{{ loop.index0 }}">{{ opt }}</label>
+          </div>
+          {% endfor %}
+        {% elif ch.challenge_type == 'numeric' %}
+          <input type="number" step="any" class="form-control" style="max-width:260px" name="c_{{ ch.id }}" placeholder="Enter your calculated number">
+        {% elif ch.challenge_type == 'written' %}
+          <textarea class="form-control" name="c_{{ ch.id }}" rows="4" maxlength="1000" placeholder="Write your practical response clearly..."></textarea>
+        {% else %}
+          <textarea class="form-control" name="c_{{ ch.id }}" rows="5" maxlength="1000" placeholder="Write one distinct idea per line..."></textarea>
+        {% endif %}
+      </fieldset>
+      <div class="step-error text-danger small mt-2" role="alert" hidden>Please complete this challenge to continue.</div>
+    </section>
+    {% endfor %}
+
+    <div class="d-flex justify-content-between mt-3">
+      <button type="button" class="btn btn-outline-disha btn-prev">Back</button>
+      <button type="button" class="btn btn-disha btn-next">Next Challenge</button>
+      <button type="submit" class="btn btn-disha btn-submit" hidden>Evaluate My Skills</button>
+    </div>
+  </form>
+{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/assessment.js') }}"></script>
+{% endblock %}
