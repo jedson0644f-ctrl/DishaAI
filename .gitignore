@@ -1,0 +1,15 @@
+# Local Python runtime and environment
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Never publish local student records or Flask signing secrets
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+database/.secret_key
+
+# Static Pages build output
+dist/
+
